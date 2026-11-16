@@ -13,7 +13,6 @@ persistent application — not a prototype or a mockup.
 
 ---
 
-
 ## 1. The problem it solves
 
 Building an anime-style universe means holding dozens of interlocking facts in
@@ -348,6 +347,5 @@ npm run verify   # typecheck + unit tests + production build
 ```
 
 All three pass on a clean checkout after `npm run setup`.
-#   a n i m e v e r s e - s t u d i o 
- 
- 
+#   a n i m e v e r s e - s t u d i o 
+ 
