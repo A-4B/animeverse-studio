@@ -1,0 +1,117 @@
+// AnimeVerse Studio - data model
+//
+// Notes on SQLite portability:
+//  - The hackathon MVP runs on SQLite so the whole app works offline.
+//  - SQLite has no native enum support in Prisma, so fields that would be
+//    enums (status, category, sourceType) are stored as TEXT and validated
+//    with Zod at the server boundary (see lib/validation/studio.ts).
+//  - List-like fields (strengths, weaknesses, abilities, ...) are stored as
+//    newline-separated text so they stay portable to PostgreSQL without a
+//    JSON column dependency. See lib/utils/text.ts for the (de)serialisation.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Universe {
+  id              String   @id @default(cuid())
+  title           String
+  logline         String
+  genre           String
+  tone            String
+  status          String   @default("draft") // draft | in_development | ready
+  premise         String
+  centralConflict String   @default("")
+  worldRules      String
+  history         String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  characters Character[]
+  powerRules PowerRule[]
+  storyArcs  StoryArc[]
+  canonFacts CanonFact[]
+
+  @@index([updatedAt])
+}
+
+model Character {
+  id            String   @id @default(cuid())
+  universeId    String
+  name          String
+  role          String
+  age           String   @default("")
+  personality   String
+  motivation    String
+  goal          String
+  fearOrFlaw    String
+  strengths     String
+  weaknesses    String
+  backstory     String
+  relationships String
+  abilities     String
+  creatorNotes  String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  universe Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+
+  @@index([universeId])
+}
+
+model PowerRule {
+  id           String   @id @default(cuid())
+  universeId   String
+  name         String
+  description  String
+  origin       String
+  activation   String
+  cost         String
+  limitations  String
+  counters     String
+  progression  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  universe Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+
+  @@index([universeId])
+}
+
+model StoryArc {
+  id              String   @id @default(cuid())
+  universeId      String
+  title           String
+  summary         String
+  centralConflict String
+  turningPoint    String
+  endingHook      String
+  order           Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  universe Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+
+  @@index([universeId, order])
+}
+
+model CanonFact {
+  id         String   @id @default(cuid())
+  universeId String
+  category   String   @default("other") // world_rule | setting | history | character | power | story | other
+  title      String
+  content    String
+  sourceType String   @default("manual") // seed | manual | ai_suggestion
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  universe Universe @relation(fields: [universeId], references: [id], onDelete: Cascade)
+
+  @@index([universeId, category])
+}
